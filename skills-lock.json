@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "vibeless-design": {
+      "source": "dag-shell/vibeless-design",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "20e9580e23a7f1dc0fe9b171ca43cd312b583a9af2ff3b872fe36c4396e4384d"
+    }
+  }
+}

@@ -20,6 +20,7 @@ import { eachDayOfInterval, format, startOfDay, startOfMonth } from "date-fns";
 import { BarChart } from "react-native-gifted-charts";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { KeyboardAvoidingView } from "react-native";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const FILTERS = ["All", "Income", "Expense"] as const;
 
@@ -29,9 +30,10 @@ function dayKey(date: Date) {
 
 function currentMonthDays() {
   const today = startOfDay(new Date());
-  return eachDayOfInterval({ start: startOfMonth(today), end: today }).map(
-    (d) => ({ key: dayKey(d), label: format(d, "d MMM") })
-  );
+  return eachDayOfInterval({
+    start: startOfMonth(today),
+    end: today,
+  }).map((d) => ({ key: dayKey(d), label: format(d, "d MMM") }));
 }
 
 function DailyChart({ transactions }: { transactions: readonly Transaction[] }) {
@@ -102,13 +104,15 @@ export default function TransactionsScreen() {
     data: transactions = [],
     isLoading: transactionsLoading,
     isError: transactionsError,
+    error,
     refetch: refetchTransactions,
   } = useTransactionsQuery({ type: typeFilter, accountId: activeAccountId });
   const { data: accounts = [], refetch: refetchAccounts } = useAccountsQuery();
   const { mutateAsync: removeTransaction } = useDeleteTransaction();
 
   const loading = transactionsLoading;
-  const error = transactionsError;
+
+  const accountCurrency = activeAccountId !== null ? (accounts.find((a) => a.id === activeAccountId) as { currency: string } | undefined) ?.currency ?? "USD" : "USD";
 
   const loadData = () => {
     refetchTransactions();
@@ -271,7 +275,7 @@ export default function TransactionsScreen() {
           <View className="flex-1 items-center justify-center">
             <ActivityIndicator color="#4A9EFF" />
           </View>
-        ) : error ? (
+        ) : transactionsError ? (
           <View className="flex-1 items-center justify-center px-10">
             <Feather name="alert-circle" size={32} color="#FF6B4A" />
             <Text className="text-brand-text-muted text-sm mt-3 text-center">
@@ -285,32 +289,61 @@ export default function TransactionsScreen() {
             </TouchableOpacity>
           </View>
         ) : (
-          <FlatList
-            data={filteredTransactions}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <TransactionRow tx={item} onDelete={() => handleDelete(item)} />
-            )}
-            contentContainerStyle={{
-              paddingHorizontal: 20,
-              paddingTop: 8,
-              paddingBottom: 100,
-            }}
-            keyboardShouldPersistTaps="handled"
-            ListHeaderComponent={
-              transactions.length > 0 ? (
-                <DailyChart transactions={transactions} />
-              ) : null
-            }
-            ListEmptyComponent={
-              <View className="items-center justify-center py-20">
-                <Feather name="inbox" size={32} color="#BDC3C7" />
-                <Text className="text-brand-text-muted text-sm mt-3">
-                  {search ? "No matching transactions" : "No transactions yet"}
-                </Text>
+          <ErrorBoundary
+            fallback={
+              <View className="flex-1 items-center justify-center bg-brand-body px-6">
+                <View className="bg-white rounded-2xl border border-[#E8E6DF] px-6 py-5 shadow-sm max-w-sm w-full">
+                  <View className="w-10 h-10 rounded-full bg-brand-coral items-center justify-center mb-3">
+                    <Text className="text-white text-lg">⚠️</Text>
+                  </View>
+                  <Text className="text-brand-bg font-semibold text-base mb-1">
+                    Something went wrong loading transactions
+                  </Text>
+                  <Text className="text-brand-text-secondary text-sm text-center leading-relaxed">
+                    An unexpected error occurred while loading transactions. Please try again.
+                  </Text>          <TouchableOpacity
+                    onPress={() => refetchTransactions()}
+                    className="mt-4 bg-brand-bg rounded-full px-5 py-2.5"
+                  >
+                    <Text className="text-white text-sm font-semibold">
+                      Try again
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             }
-          />
+          >
+            <FlatList
+              data={filteredTransactions}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <TransactionRow
+                  tx={item}
+                  currency={accountCurrency}
+                  onDelete={() => handleDelete(item)}
+                />
+              )}
+              contentContainerStyle={{
+                paddingHorizontal: 20,
+                paddingTop: 8,
+                paddingBottom: 100,
+              }}
+              keyboardShouldPersistTaps="handled"
+              ListHeaderComponent={
+                transactions.length > 0 ? (
+                  <DailyChart transactions={transactions} />
+                ) : null
+              }
+              ListEmptyComponent={
+                <View className="items-center justify-center py-20">
+                  <Feather name="inbox" size={32} color="#BDC3C7" />
+                  <Text className="text-brand-text-muted text-sm mt-3">
+                    {search ? "No matching transactions" : "No transactions yet"}
+                  </Text>
+                </View>
+              }
+            />
+          </ErrorBoundary>
         )}
       </KeyboardAvoidingView>
     </SafeAreaView>
