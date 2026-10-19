@@ -1,6 +1,7 @@
 import { getCategoryConfig } from "@/constants/categories";
 import { Transaction } from "@/lib/services/transactions";
 import { formatPrice } from "@/lib/utils";
+import { getSafeCurrency } from "@/lib/utils/currency";
 import { Feather } from "@expo/vector-icons";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { Text, TouchableOpacity, View } from "react-native";
@@ -17,12 +18,15 @@ const INPUT_METHOD_ICON: Record<
 export function TransactionRow({
   tx,
   onDelete,
+  currency,
 }: {
   tx: Transaction;
   onDelete?: () => void;
+  currency?: string;
 }) {
   const config = getCategoryConfig(tx.category);
   const isIncome = tx.type === "INCOME";
+  const displayCurrency = getSafeCurrency(currency || "USD", tx.account_id);
 
   const row = (
     <View
@@ -69,7 +73,7 @@ export function TransactionRow({
         }`}
       >
         {isIncome ? "+" : "-"}
-        {formatPrice(tx.amount)}
+        {formatPrice(tx.amount, displayCurrency)}
       </Text>
     </View>
   );

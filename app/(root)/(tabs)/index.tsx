@@ -347,7 +347,7 @@ export default function HomeScreen() {
             </View>
           ) : (
             recentTransactions.map((tx) => (
-              <TransactionRow key={tx.id} tx={tx} />
+              <TransactionRow key={tx.id} tx={tx} currency={currency} />
             ))
           )}
         </View>

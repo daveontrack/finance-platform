@@ -1,10 +1,10 @@
 import { ALL_CURRENCIES, CurrencyPicker } from "@/components/CurrencyPicker";
 import { useSupabase } from "@/hooks/useSupabase";
-import { onboardingSchema, OnboardingFormValues } from "@/lib/schemas/onboarding";
+import { OnboardingFormValues, onboardingSchema } from "@/lib/schemas/onboarding";
 import { useUserStore } from "@/store/userStore";
 import { useUser } from "@clerk/expo";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Feather } from "@expo/vector-icons";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -116,9 +116,10 @@ export default function OnboardingScreen() {
         <View className="flex-1 px-6 justify-center -mt-16">
           <Image
             source={require("../../assets/images/welth.png")}
-            className="w-32 h-14 mb-10"
+            className="w-20 h-8 mb-6"
             resizeMode="contain"
           />
+          {/* w-16 h-7 mb-4 sm:w-20 sm:h-8 sm:mb-6 */}
           <Text className="text-[#1A1D26] text-3xl font-bold mb-2">
             Let&apos;s get you set up
           </Text>
