@@ -159,8 +159,21 @@ export function VoiceRecorderModal({
     setStatus("processing");
     await recorder.stop();
 
+    // `stop()` finishes asynchronously; the underlying AudioNode keeps its
+    // internal file until a fresh `prepareToRecordAsync()` is made. Re-read
+    // the uri so we never pass a stale path to extraction.
+    const uri = await new Promise<string | null>((resolve) => {
+      const poll = () => {
+        if (recorder.uri) {
+          resolve(recorder.uri);
+        } else {
+          setTimeout(poll, 50);
+        }
+      };
+      poll();
+    });
+
     try {
-      const uri = recorder.uri;
       if (!uri) throw new Error("No recording captured");
 
       const file = new File(uri);

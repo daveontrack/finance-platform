@@ -11,6 +11,7 @@ import { useUser } from "@clerk/expo";
 import { Feather } from "@expo/vector-icons";
 import { isSameMonth } from "date-fns";
 import { Image } from "expo-image";
+import { KeyboardAvoidingView } from "react-native";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
@@ -23,6 +24,7 @@ import {
 } from "react-native";
 import { PieChart } from "react-native-gifted-charts";
 import { SafeAreaView } from "react-native-safe-area-context";
+
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -129,21 +131,22 @@ export default function HomeScreen() {
       }));
   }, [monthTransactions]);
 
-  return (
-    <SafeAreaView className="flex-1 bg-brand-bg" edges={["top"]}>
-      <ScrollView
-        className="flex-1 bg-brand-body"
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      >
+  return (      <SafeAreaView className="flex-1 bg-brand-bg" edges={["top"]}>
+      <KeyboardAvoidingView behavior="height" className="flex-1">
+            <ScrollView
+              className="flex-1 bg-brand-body"
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              refreshControl={
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+              }
+            >
         {/* Dark hero header */}
         <View className="bg-brand-bg rounded-b-[28px] px-5 pt-5 pb-[22px]">
           <View className="flex-row justify-between items-center mb-[22px]">
             <Image
               source={require("../../../assets/images/welth-light.png")}
-              style={{ width: 80, height: "100%" }}
+              style={{ width: 80, height: 90 }}
               contentFit="contain"
             />
             <View className="flex-row items-center gap-2.5">
@@ -348,7 +351,8 @@ export default function HomeScreen() {
             ))
           )}
         </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       {user && (
         <BudgetModal

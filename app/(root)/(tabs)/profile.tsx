@@ -16,6 +16,7 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
+  KeyboardAvoidingView,
   Switch,
   Text,
   TouchableOpacity,
@@ -184,6 +185,7 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-brand-body" edges={["top"]}>
+      <KeyboardAvoidingView behavior="height" className="flex-1">
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 100 }}
@@ -298,6 +300,8 @@ export default function ProfileScreen() {
           />
         </View>
       </ScrollView>
+
+      </KeyboardAvoidingView>
 
       {user && (
         <AccountModal

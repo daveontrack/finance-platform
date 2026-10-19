@@ -95,7 +95,7 @@ export default function SignIn() {
         <View className="flex-1 justify-center px-6 -mt-16">
           <Image
             source={require("../../assets/images/welth.png")}
-            className="w-36 h-16 mb-8"
+            className="w-36 h-16 mb-8 max-h-[64px]"
             resizeMode="contain"
           />
           <Text className="text-3xl font-bold text-[#1A1D26] mb-2 leading-tight">
@@ -161,11 +161,11 @@ export default function SignIn() {
       className="flex-1 bg-brand-body"
     >
       <View className="flex-1 justify-center px-6 -mt-16">
-        <Image
-          source={require("../../assets/images/welth.png")}
-          className="w-36 h-16 mb-8"
-          resizeMode="contain"
-        />
+          <Image
+            source={require("../../assets/images/welth.png")}
+            className="w-36 h-16 mb-8 max-h-[64px]"
+            resizeMode="contain"
+          />
         <Text className="text-3xl font-bold text-[#1A1D26] mb-2 leading-tight">
           Welcome back
         </Text>

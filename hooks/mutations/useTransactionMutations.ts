@@ -15,7 +15,7 @@ export function useCreateTransaction() {
   return useMutation({
     mutationFn: (payload: NewTransaction) => createTransaction(supabase, payload),
     onSuccess: (result) => {
-      if (result.error) return;
+      if (result?.error) return;
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["accounts"] });
     },
@@ -30,7 +30,7 @@ export function useDeleteTransaction() {
     mutationFn: (tx: Pick<Transaction, "id" | "account_id" | "amount" | "type">) =>
       deleteTransaction(supabase, tx.id, tx.account_id, tx.amount, tx.type as TransactionType),
     onSuccess: (result) => {
-      if (result.error) return;
+      if (result?.error) return;
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["accounts"] });
     },

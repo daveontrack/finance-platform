@@ -54,7 +54,7 @@ export function useDeleteAccount() {
       force?: boolean;
     }) => deleteAccount(supabase, accountId, { force }),
     onSuccess: (result) => {
-      if (!result.deleted) return;
+      if (result?.deleted === false) return;
       queryClient.invalidateQueries({ queryKey: ["accounts"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
